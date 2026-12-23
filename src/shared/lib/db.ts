@@ -1,4 +1,4 @@
-// Conexão Drizzle com o Postgres do Supabase (server-side), compartilhada entre
+// Conexão Drizzle com o Postgres do Neon (server-side), compartilhada entre
 // features. Inicialização preguiçosa: só conecta quando `getDb()` é chamado,
 // evitando abrir conexão durante o build.
 //
@@ -16,11 +16,11 @@ export function getDb(): PostgresJsDatabase {
   if (!url) {
     throw new Error(
       "DATABASE_URL não definida. Configure a connection string do Postgres " +
-        "do Supabase (.env.local / Vercel).",
+        "do Neon (.env.local / Vercel).",
     );
   }
 
-  // prepare:false é recomendado para o pooler (porta 6543) do Supabase.
+  // prepare:false é recomendado para o pooler do Neon.
   const sql = postgres(url, { prepare: false });
   db = drizzle(sql);
   return db;

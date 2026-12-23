@@ -1,4 +1,4 @@
-// Schema Postgres (Supabase) da feature rhema: gravações salvas com tipo de
+// Schema Postgres (Neon) da feature rhema: gravações salvas com tipo de
 // culto e legendas geradas. Usado pelo db:push e pela data layer (server-only).
 // Tipos/constantes client-safe ficam em gravacoes-types.ts.
 import { integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";

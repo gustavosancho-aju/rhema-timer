@@ -7,7 +7,7 @@ Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 - **Timer de palco:** salas multi-tela sincronizadas em tempo real
   (controller, operator, moderator, viewer, agenda) para cronometrar apresentações.
 
-🟢 **Em produção:** Vercel + Supabase.
+🟢 **Em produção:** Vercel + Neon.
 
 ## Stack
 
@@ -15,8 +15,8 @@ Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 |--------|-----------|
 | Frontend | Next.js 16 · React 19 · TypeScript · Tailwind v4 |
 | Estado | Zustand |
-| Banco | Supabase Postgres (Drizzle ORM) |
-| Tempo real | Supabase Realtime |
+| Banco | Neon Postgres (Drizzle ORM) |
+| Sincronização das telas | Consulta ao banco a cada 1 s (polling) |
 | Transcrição | Web Speech API (navegador) |
 | IA (legendas) | Anthropic (Claude) |
 | Hospedagem | Vercel |
@@ -26,8 +26,8 @@ Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 
 ```bash
 npm install
-cp .env.local.example .env.local   # preencha as chaves (Supabase + Anthropic)
-npm run db:push                     # cria as tabelas no Supabase Postgres
+cp .env.local.example .env.local   # preencha as chaves (Neon + Anthropic)
+npm run db:push                     # cria as tabelas no Neon Postgres
 npm run dev                         # http://localhost:3000
 ```
 
@@ -35,9 +35,7 @@ npm run dev                         # http://localhost:3000
 
 | Variável | Para quê |
 |----------|----------|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave pública (browser/Realtime) |
-| `DATABASE_URL` | Connection string do Postgres (pooler 6543) |
+| `DATABASE_URL` | Connection string do Neon (endpoint `-pooler`) |
 | `ANTHROPIC_API_KEY` | Geração de legendas (módulo Rhema) |
 
 ## Qualidade
@@ -62,4 +60,4 @@ Arquitetura e deploy em [`docs/`](docs/) (PRD em [`docs/PRD.md`](docs/PRD.md)).
 ## Deploy
 
 Push na `main` → deploy automático no Vercel. Migrações de schema: `npm run db:push`.
-Plano completo da infraestrutura em [`docs/deploy/vercel-supabase.md`](docs/deploy/vercel-supabase.md).
+Histórico da migração para o Vercel em [`docs/deploy/vercel-supabase.md`](docs/deploy/vercel-supabase.md).

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteTimer, getTimer, updateTimer } from "@/features/timer/lib/timers";
-import { broadcastRoomState } from "@/features/timer/lib/realtime";
 
 export const runtime = "nodejs";
 
@@ -49,7 +48,6 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         { error: "Timer não encontrado" },
         { status: 404 },
       );
-    await broadcastRoomState(timer.roomId);
     return NextResponse.json({ timer });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -58,13 +56,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 }
 
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
-  const { id, timerId } = await ctx.params;
+  const { timerId } = await ctx.params;
   const ok = await deleteTimer(timerId);
   if (!ok)
     return NextResponse.json(
       { error: "Timer não encontrado" },
       { status: 404 },
     );
-  await broadcastRoomState(id);
   return NextResponse.json({ ok: true });
 }

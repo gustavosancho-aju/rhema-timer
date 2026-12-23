@@ -1,5 +1,10 @@
 # Deploy no Vercel + Supabase — Plano de Migração
 
+> ⚠️ **Histórico.** O Supabase não é mais usado: o banco foi para o **Neon** em
+> 2026-09-13 e, em 2026-12-23, o Realtime deu lugar à consulta periódica do
+> estado da sala (`GET /api/timer/rooms/{id}/state`, a cada 1 s), feita em
+> `src/features/timer/hooks/use-realtime-timer.ts`.
+
 > Objetivo: rodar o app inteiro (Rhema + Timer) no Vercel. O Timer hoje usa
 > WebSocket próprio + SQLite local, que **não** funcionam no Vercel. Este plano
 > troca essas peças por **Supabase** (Postgres + Realtime).

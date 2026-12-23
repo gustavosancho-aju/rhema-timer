@@ -1,8 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { nanoid } from "nanoid";
-import { getSupabaseBrowser } from "@/shared/lib/supabase";
+import {
+  isDisconnected,
+  isNewFlash,
+  nextPollDelay,
+  REQUEST_TIMEOUT_MS,
+} from "@/features/timer/lib/room-sync";
 import {
   selectActiveTimer,
   useTimerStore,
@@ -17,113 +21,120 @@ type ClientType =
   | "agenda";
 
 interface RoomStatePayload {
-  timers?: TimerState[];
-  activeTimerId?: string | null;
-  blackout?: boolean;
-  focusMode?: boolean;
-  currentMessage?: { id: string; text: string; color: string } | null;
+  timers: TimerState[];
+  activeTimerId: string | null;
+  blackout: boolean;
+  focusMode: boolean;
+  currentMessage: { id: string; text: string; color: string } | null;
+  flashAt: number;
 }
 
 /**
- * Sincroniza o estado da sala via Supabase Realtime (substitui o antigo
- * WebSocket). Mantém a mesma interface pública: { sendCommand, flashPulse }.
+ * Sincroniza a tela com o estado da sala guardado no Postgres (Neon),
+ * consultando-o a cada segundo. O relógio em si roda localmente; a consulta só
+ * traz mudanças (play, pausa, mensagem etc.).
  */
 export function useRealtimeTimer(roomId: string, clientType: ClientType) {
-  // ID estável para presença (gerado uma vez por montagem).
-  const [clientId] = useState(() => nanoid(8));
-
   const setRoomState = useTimerStore((s) => s.setRoomState);
-  const setConnectionCount = useTimerStore((s) => s.setConnectionCount);
   const setWsConnected = useTimerStore((s) => s.setWsConnected);
   const setBlackout = useTimerStore((s) => s.setBlackout);
   const setFocusMode = useTimerStore((s) => s.setFocusMode);
   const setMessage = useTimerStore((s) => s.setMessage);
   const [flashPulse, setFlashPulse] = useState(0);
+  const refreshRef = useRef<() => void>(() => {});
 
   const applyRoomState = useCallback(
     (p: RoomStatePayload) => {
-      setRoomState(p.timers ?? [], p.activeTimerId ?? null);
-      setBlackout(Boolean(p.blackout));
-      setFocusMode(Boolean(p.focusMode));
-      setMessage(p.currentMessage ?? null);
+      setRoomState(p.timers, p.activeTimerId);
+      setBlackout(p.blackout);
+      setFocusMode(p.focusMode);
+      setMessage(p.currentMessage);
     },
     [setRoomState, setBlackout, setFocusMode, setMessage],
   );
 
-  // Envia um comando para o endpoint de controle (muta no servidor + broadcast).
+  // Envia um comando ao servidor e reconsulta o estado em seguida, para quem
+  // comandou ver o resultado sem esperar a próxima consulta.
   const sendCommand = useCallback(
     (payload: Record<string, unknown>) => {
       fetch(`/api/timer/rooms/${roomId}/control`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      }).catch(() => {});
+      })
+        .catch(() => {})
+        .finally(() => refreshRef.current());
     },
     [roomId],
   );
 
   useEffect(() => {
-    const supabase = getSupabaseBrowser();
-    const channel = supabase.channel(`room:${roomId}`, {
-      config: {
-        broadcast: { self: true },
-        presence: { key: clientId },
-      },
-    });
+    let stopped = false;
+    let failures = 0;
+    let lastBody: string | null = null;
+    let lastFlashAt: number | null = null;
+    let nextPoll: ReturnType<typeof setTimeout> | undefined;
+    let current: AbortController | null = null;
 
-    channel
-      .on("broadcast", { event: "room:state" }, ({ payload }) =>
-        applyRoomState(payload as RoomStatePayload),
-      )
-      .on("broadcast", { event: "display:blackout" }, ({ payload }) =>
-        setBlackout(Boolean((payload as { active?: boolean }).active)),
-      )
-      .on("broadcast", { event: "display:focus" }, ({ payload }) =>
-        setFocusMode(Boolean((payload as { active?: boolean }).active)),
-      )
-      .on("broadcast", { event: "display:flash" }, () =>
-        setFlashPulse((n) => n + 1),
-      )
-      .on("broadcast", { event: "message:received" }, ({ payload }) => {
-        const m = (payload as { message?: { id: string; text: string; color: string } })
-          .message;
-        if (m) setMessage({ id: m.id, text: m.text, color: m.color });
-      })
-      .on("broadcast", { event: "message:clear" }, () => setMessage(null))
-      .on("presence", { event: "sync" }, () => {
-        setConnectionCount(Object.keys(channel.presenceState()).length);
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setWsConnected(true);
-          channel.track({ clientType });
-          // Estado inicial via REST (o canal só entrega eventos futuros).
-          fetch(`/api/timer/rooms/${roomId}/state`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-              if (data) applyRoomState(data as RoomStatePayload);
-            })
-            .catch(() => {});
-        } else {
-          setWsConnected(false);
+    // Só a consulta mais recente vale: iniciar outra cancela a anterior, para
+    // uma resposta atrasada não desfazer na tela um comando recém-enviado.
+    async function poll() {
+      clearTimeout(nextPoll);
+      current?.abort();
+      const request = new AbortController();
+      current = request;
+      const isStale = () => stopped || current !== request;
+      const timeout = setTimeout(() => request.abort(), REQUEST_TIMEOUT_MS);
+
+      try {
+        const res = await fetch(`/api/timer/rooms/${roomId}/state`, {
+          cache: "no-store",
+          signal: request.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.text();
+        if (isStale()) return;
+
+        // Sem mudanças, não mexe no store (evita renderizar a cada segundo).
+        if (body !== lastBody) {
+          const state = JSON.parse(body) as RoomStatePayload;
+          applyRoomState(state);
+          if (isNewFlash(lastFlashAt, state.flashAt)) {
+            setFlashPulse((n) => n + 1);
+          }
+          lastFlashAt = state.flashAt;
+          lastBody = body;
         }
-      });
+        failures = 0;
+        setWsConnected(true);
+      } catch {
+        if (isStale()) return;
+        failures += 1;
+        if (isDisconnected(failures)) setWsConnected(false);
+      } finally {
+        clearTimeout(timeout);
+        if (!isStale()) nextPoll = setTimeout(poll, nextPollDelay(failures));
+      }
+    }
+
+    // O navegador desacelera abas ocultas; ao voltar, atualiza na hora.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") poll();
+    };
+
+    refreshRef.current = poll;
+    document.addEventListener("visibilitychange", onVisible);
+    poll();
 
     return () => {
+      stopped = true;
+      refreshRef.current = () => {};
+      document.removeEventListener("visibilitychange", onVisible);
+      clearTimeout(nextPoll);
+      current?.abort();
       setWsConnected(false);
-      supabase.removeChannel(channel);
     };
-  }, [
-    roomId,
-    clientType,
-    clientId,
-    applyRoomState,
-    setBlackout,
-    setFocusMode,
-    setMessage,
-    setConnectionCount,
-    setWsConnected,
-  ]);
+  }, [roomId, applyRoomState, setWsConnected]);
 
   // Auto-advance: o controller detecta o countdown ativo chegando a zero e
   // dispara a troca no servidor (sem processo persistente no backend).

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createTimer } from "@/features/timer/lib/timers";
 import { getRoom } from "@/features/timer/lib/rooms";
-import { broadcastRoomState } from "@/features/timer/lib/realtime";
 
 export const runtime = "nodejs";
 
@@ -38,7 +37,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         autoAdvance: r.autoAdvance ?? false,
       });
     }
-    await broadcastRoomState(id);
     return NextResponse.json({ imported: rows.length }, { status: 201 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

@@ -24,7 +24,6 @@ export interface TimerState {
 interface TimerStore {
   timers: TimerState[];
   activeTimerId: string | null;
-  connectionCount: number;
   wsConnected: boolean;
   blackout: boolean;
   focusMode: boolean;
@@ -33,7 +32,6 @@ interface TimerStore {
   setRoomState: (timers: TimerState[], activeTimerId: string | null) => void;
   upsertTimer: (timer: TimerState) => void;
   removeTimer: (id: string) => void;
-  setConnectionCount: (n: number) => void;
   setWsConnected: (connected: boolean) => void;
   setBlackout: (v: boolean) => void;
   setFocusMode: (v: boolean) => void;
@@ -46,7 +44,6 @@ interface TimerStore {
 const initial = {
   timers: [] as TimerState[],
   activeTimerId: null,
-  connectionCount: 0,
   wsConnected: false,
   blackout: false,
   focusMode: false,
@@ -81,7 +78,6 @@ export const useTimerStore = create<TimerStore>((set) => ({
       activeTimerId: state.activeTimerId === id ? null : state.activeTimerId,
     })),
 
-  setConnectionCount: (n) => set({ connectionCount: n }),
   setWsConnected: (connected) => set({ wsConnected: connected }),
   setBlackout: (v) => set({ blackout: v }),
   setFocusMode: (v) => set({ focusMode: v }),

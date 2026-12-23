@@ -1,4 +1,4 @@
-// Schema Postgres (Supabase).
+// Schema Postgres (Neon).
 import {
   boolean,
   integer,
@@ -73,6 +73,7 @@ export const roomState = pgTable("room_state", {
   messageId: text("message_id"),
   messageText: text("message_text"),
   messageColor: text("message_color"),
+  // Momento do último flash — ver lib/room-state.ts.
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -3,7 +3,7 @@
 **Versão:** 1.0 (em produção)
 **Autor:** Gustavo + Morgan (PM)
 **Data:** 2026-04-21 · **Última atualização:** 2026-06-15
-**Status:** 🟢 No ar (Vercel + Supabase) — ver §12
+**Status:** 🟢 No ar (Vercel + Neon) — ver §12
 
 ---
 
@@ -154,24 +154,24 @@ foi **rearquitetado** para rodar no Vercel:
 
 | Antes | Depois |
 |-------|--------|
-| SQLite local (`better-sqlite3`) | **Supabase Postgres** (Drizzle async) |
-| Servidor WebSocket próprio (`server.ts`) | **Supabase Realtime** (broadcast via REST) |
+| SQLite local (`better-sqlite3`) | **Neon Postgres** (Drizzle async; Supabase até 2026-09-13) |
+| Servidor WebSocket próprio (`server.ts`) | **Polling** do estado a cada 1 s (Supabase Realtime até 2026-12-23) |
 | Auto-advance via `setTimeout` no servidor | Dirigido pelo **cliente controller** |
 | Estado efêmero em memória | Tabela **`room_state`** (blackout/foco/mensagem) |
 
-Mutação via API routes → broadcast no canal `room:{id}`; sem processo persistente.
+Mutação via API routes → telas consultam `/api/timer/rooms/{id}/state`; sem processo persistente.
 
 ### 12.5 Deploy
 - **Hospedagem:** Vercel (projeto `rhema-timer`), deploy automático a cada `git push` na `main`.
-- **Banco/Realtime:** Supabase (projeto `rhema-timer`, região São Paulo).
+- **Banco:** Neon (projeto `cn-transcricao`, região São Paulo).
 - **Repo:** `github.com/gustavosancho-aju/rhema-timer`.
 - **Status:** 🟢 verificado em produção (página `/timer` lê o Postgres com sucesso).
 
 ### 12.6 Stack atualizado (substitui §10 onde divergir)
 - **Frontend:** Next.js 16 + React 19 + TypeScript + Tailwind v4
 - **Hospedagem:** Vercel
-- **Banco:** Supabase Postgres (Drizzle ORM)
-- **Tempo real:** Supabase Realtime
+- **Banco:** Neon Postgres (Drizzle ORM)
+- **Sincronização das telas:** polling do estado da sala (1 s)
 - **Transcrição ao vivo:** Web Speech API (navegador) — pt-BR
 - **Curador (LLM):** Claude (Anthropic API)
 - **Estado cliente:** Zustand

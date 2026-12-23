@@ -6,12 +6,19 @@ export interface EphemeralState {
   blackout: boolean;
   focusMode: boolean;
   currentMessage: { id: string; text: string; color: string } | null;
+  /** Momento do último flash (epoch ms); 0 se nunca houve. */
+  flashAt: number;
 }
+
+// `room_state.updated_at` guarda só o momento do último flash, para não exigir
+// uma coluna nova. Por isso as demais mudanças não podem alterá-la.
+const NO_FLASH = new Date(0);
 
 const DEFAULT: EphemeralState = {
   blackout: false,
   focusMode: false,
   currentMessage: null,
+  flashAt: 0,
 };
 
 function toEphemeral(row: RoomState | undefined): EphemeralState {
@@ -27,6 +34,7 @@ function toEphemeral(row: RoomState | undefined): EphemeralState {
             color: row.messageColor ?? "white",
           }
         : null,
+    flashAt: row.updatedAt.getTime(),
   };
 }
 
@@ -50,11 +58,20 @@ export async function setRoomState(
 ): Promise<EphemeralState> {
   const [row] = await getDb()
     .insert(roomState)
-    .values({ roomId, ...patch, updatedAt: new Date() })
+    .values({ roomId, ...patch, updatedAt: NO_FLASH })
     .onConflictDoUpdate({
       target: roomState.roomId,
-      set: { ...patch, updatedAt: new Date() },
+      set: patch,
     })
     .returning();
   return toEphemeral(row);
+}
+
+/** Registra um flash; as telas o percebem na próxima consulta. */
+export async function triggerFlash(roomId: string): Promise<void> {
+  const updatedAt = new Date();
+  await getDb()
+    .insert(roomState)
+    .values({ roomId, updatedAt })
+    .onConflictDoUpdate({ target: roomState.roomId, set: { updatedAt } });
 }

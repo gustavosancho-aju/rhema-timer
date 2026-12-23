@@ -22,7 +22,6 @@ export default function ControllerClient({
   const { sendCommand } = useRealtimeTimer(roomId, "controller");
   const timers = useTimerStore((s) => s.timers);
   const activeTimerId = useTimerStore((s) => s.activeTimerId);
-  const connections = useTimerStore((s) => s.connectionCount);
   const wsConnected = useTimerStore((s) => s.wsConnected);
   const active = timers.find((t) => t.id === activeTimerId) ?? null;
   const tick = useTimerTick(active);
@@ -39,11 +38,7 @@ export default function ControllerClient({
       <RoleTopBar
         role="Controller"
         wsConnected={wsConnected}
-        statusLabel={
-          wsConnected
-            ? `${connections} ${connections === 1 ? "dispositivo" : "dispositivos"}`
-            : "desconectado"
-        }
+        statusLabel={wsConnected ? "ao vivo" : "desconectado"}
       >
         <span style={{ color: "var(--fg-4)" }}>/</span>
         <span style={{ fontSize: 13, color: "var(--fg-1)", fontWeight: 500 }}>

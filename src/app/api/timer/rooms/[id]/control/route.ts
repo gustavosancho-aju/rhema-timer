@@ -10,11 +10,7 @@ import {
   updateTimer,
 } from "@/features/timer/lib/timers";
 import { createMessage, type MessageColor } from "@/features/timer/lib/messages";
-import { setRoomState } from "@/features/timer/lib/room-state";
-import {
-  broadcastRoomState,
-  broadcastToRoom,
-} from "@/features/timer/lib/realtime";
+import { setRoomState, triggerFlash } from "@/features/timer/lib/room-state";
 
 export const runtime = "nodejs";
 
@@ -55,7 +51,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         else if (type === "timer:resume") await resumeTimer(timerId);
         else if (type === "timer:stop") await stopTimer(timerId);
         else if (type === "timer:reset") await resetTimer(timerId);
-        await broadcastRoomState(roomId);
         break;
       }
 
@@ -64,7 +59,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         const timerId = String(msg.timerId ?? "");
         if (!timerId) break;
         await advanceOnFinish(roomId, timerId);
-        await broadcastRoomState(roomId);
         break;
       }
 
@@ -77,7 +71,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         await updateTimer(timerId, {
           duration: Math.max(0, t.duration + deltaSec),
         });
-        await broadcastRoomState(roomId);
         break;
       }
 
@@ -91,9 +84,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           messageText: m.text,
           messageColor: m.color,
         });
-        await broadcastToRoom(roomId, "message:received", {
-          message: { id: m.id, text: m.text, color: m.color, sentAt: m.createdAt.getTime() },
-        });
         break;
       }
 
@@ -103,34 +93,30 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           messageText: null,
           messageColor: null,
         });
-        await broadcastToRoom(roomId, "message:clear", {});
         break;
       }
 
       case "display:blackout": {
         const active = Boolean(msg.active);
         await setRoomState(roomId, { blackout: active });
-        await broadcastToRoom(roomId, "display:blackout", { active });
         break;
       }
 
       case "display:focus": {
         const active = Boolean(msg.active);
         await setRoomState(roomId, { focusMode: active });
-        await broadcastToRoom(roomId, "display:focus", { active });
         break;
       }
 
       case "display:flash": {
-        await broadcastToRoom(roomId, "display:flash", {});
+        await triggerFlash(roomId);
         break;
       }
 
       case "room:refresh":
-      case "room:sync-all": {
-        await broadcastRoomState(roomId);
+      case "room:sync-all":
+        // Nada a gravar: quem envia o comando já reconsulta o estado em seguida.
         break;
-      }
 
       default:
         return NextResponse.json(
