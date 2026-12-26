@@ -4,7 +4,10 @@
 **Status:** Implementado (Ready for Review)
 **Owner:** Gustavo
 **Criado:** 2026-04-23
-**Versão:** 1.0
+**Versão:** 1.1 (atualizado em 2026-12-26)
+
+> ⚠️ As partes sobre WebSocket, SQLite e servidor próprio (§4.9, §5, §6 e §10) descrevem a
+> versão 1.0. Hoje o timer usa Neon Postgres e consulta periódica: ver `docs/PRD.md` §12.4.
 
 ---
 
@@ -54,7 +57,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 - **FR-19** — Importação de agenda via CSV (com preview e validação)
 
 ### 4.4 Interface Viewer (fullscreen)
-- **FR-20** — Timer gigante (24vw), tabular-nums, monospace
+- **FR-20** — Timer gigante (24vw, limitado a 43vh), tabular-nums, monospace
 - **FR-21** — Título e apresentador abaixo do timer
 - **FR-22** — Barra de progresso colorida (verde → amarelo → vermelho)
 - **FR-23** — Wrap-up colors escalonados (normal / 5min / 1min / crítico)
@@ -63,7 +66,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 - **FR-26** — Double-click ativa fullscreen real
 - **FR-27** — Pisca (flash) quando acionado pelo Controller
 - **FR-28** — Blackout oculta tudo (tela preta)
-- **FR-29** — Focus Mode esconde timer, mostra só a mensagem
+- **FR-29** — Focus Mode esconde timer, mostra só a mensagem e o horário de Brasília. O texto (Inter, peso 600) usa o maior tamanho que cabe na tela sem cortar palavras: textos curtos ficam maiores, textos longos diminuem
 - **FR-30** — Indicador sutil de status de conexão WS (ponto no canto)
 
 ### 4.5 Interface Operator (tablet)
@@ -90,11 +93,19 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 - **FR-45** — Auto-advance schedulado server-side via `setTimeout`
 - **FR-46** — Broadcast de `timer:finished` quando countdown zera
 
-### 4.9 Persistência
+### 4.9 Persistência (versão 1.0)
 - **FR-47** — Banco SQLite local (`timer.db`) com Drizzle ORM
 - **FR-48** — 4 tabelas: `rooms`, `timers`, `messages`, `connections`
 - **FR-49** — Foreign keys com `ON DELETE CASCADE`
 - **FR-50** — WAL mode habilitado
+
+### 4.10 Horário de Brasília (desde 2026-12-26)
+- **FR-51** — Relógio HH:MM:SS (fuso `America/Sao_Paulo`) nas 5 interfaces: abaixo do conteúdo no Viewer, do timer no Controller, Operator e Moderator, e do tempo total na Agenda
+- **FR-52** — Acertado pela hora do servidor (`GET /api/timer/time`) ao abrir a tela e a cada 10 min, para não depender do relógio do aparelho
+- **FR-53** — Sem internet, continua com o último acerto; se nunca acertou, usa o relógio do aparelho
+- **FR-54** — Não aparece no Blackout, que mantém a tela toda preta
+
+**Código:** `src/features/timer/components/` (`brasilia-clock.tsx`, `fit-text.tsx`), `hooks/use-brasilia-time.ts` e `lib/` (`brasilia-time.ts`, `fit-font-size.ts`).
 
 ## 5. Requisitos não funcionais
 

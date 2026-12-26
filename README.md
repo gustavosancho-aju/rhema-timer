@@ -5,7 +5,8 @@ Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 - **Rhema (Transcrição):** transcreve a palavra ao vivo no navegador e um agente de
   IA gera legendas prontas para Instagram (com direcionamento editorial).
 - **Timer de palco:** salas multi-tela sincronizadas em tempo real
-  (controller, operator, moderator, viewer, agenda) para cronometrar apresentações.
+  (controller, operator, moderator, viewer, agenda) para cronometrar apresentações,
+  com o horário de Brasília em todas elas.
 
 🟢 **Em produção:** Vercel + Neon.
 
@@ -19,7 +20,7 @@ Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 | Sincronização das telas | Consulta ao banco a cada 1 s (polling) |
 | Transcrição | Web Speech API (navegador) |
 | IA (legendas) | Anthropic (Claude) |
-| Hospedagem | Vercel |
+| Hospedagem | Vercel (funções em São Paulo, `gru1`) |
 | Testes | Vitest |
 
 ## Como rodar localmente

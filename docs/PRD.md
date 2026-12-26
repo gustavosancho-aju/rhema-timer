@@ -163,6 +163,7 @@ Mutação via API routes → telas consultam `/api/timer/rooms/{id}/state`; sem 
 
 ### 12.5 Deploy
 - **Hospedagem:** Vercel (projeto `rhema-timer`), deploy automático a cada `git push` na `main`.
+- **Região das funções:** São Paulo (`gru1`, em `vercel.json`) desde 2026-12-23, perto do banco.
 - **Banco:** Neon (projeto `cn-transcricao`, região São Paulo).
 - **Repo:** `github.com/gustavosancho-aju/rhema-timer`.
 - **Status:** 🟢 verificado em produção (página `/timer` lê o Postgres com sucesso).
@@ -184,6 +185,17 @@ Mutação via API routes → telas consultam `/api/timer/rooms/{id}/state`; sem 
 4. Ampliar cobertura de testes (lógica do rhema, `rooms`/`messages`).
 
 > Detalhes técnicos da migração: `docs/deploy/vercel-supabase.md`.
+
+### 12.8 Timer de palco — melhorias de dezembro/2026
+
+| Data | Mudança | Commit |
+|------|---------|--------|
+| 2026-12-23 | Telas sincronizadas pelo Neon (consulta a cada 1 s), sem Supabase | `414ae7c` |
+| 2026-12-23 | Funções do Vercel em São Paulo: atraso entre telas de 1,8–2,7 s para 0,4–1,9 s | `99ee7e6` |
+| 2026-12-26 | Horário de Brasília em todas as telas da sala | `c0fc3df` |
+| 2026-12-26 | Texto do Focus Mode no maior tamanho que cabe na tela | `c0fc3df` |
+
+Requisitos e detalhes: `docs/prd/prd-07-timer-apresentacao.md` (§4.4 e §4.10).
 
 ---
 
