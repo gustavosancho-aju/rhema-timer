@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BrasiliaClock } from "@/features/timer/components/brasilia-clock";
+import { FitText } from "@/features/timer/components/fit-text";
 import { useRealtimeTimer } from "@/features/timer/hooks/use-realtime-timer";
 import { useTimerTick } from "@/features/timer/hooks/use-timer";
 import { useTimerStore } from "@/features/timer/store/timer-store";
@@ -217,113 +219,101 @@ export default function ViewerClient({
         {wsConnected ? "conectado" : "reconectando"}
       </div>
 
-      {/* Main */}
-      {focusMode ? (
-        <div
-          style={{
-            textAlign: "center",
-            padding: 40,
-            zIndex: 2,
-            maxWidth: "90%",
-          }}
-        >
-          {currentMessage ? (
-            <div
-              style={{
-                fontSize: "8vw",
-                lineHeight: 1.1,
-                fontWeight: 600,
-                color:
-                  currentMessage.color === "red"
-                    ? "#ffcaca"
-                    : currentMessage.color === "green"
-                      ? "var(--luxo-aqua)"
-                      : "var(--fg-1)",
-              }}
-            >
-              {currentMessage.text}
-            </div>
+      {/* Single column, so nothing overlaps on any screen size. */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          width: "100%",
+          // In Focus Mode the text fills all the height above the clock.
+          height: focusMode && currentMessage ? "100%" : undefined,
+          padding: "56px 4vw 24px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "3vh",
+          textAlign: "center",
+        }}
+      >
+        {focusMode ? (
+          currentMessage ? (
+            <FitText
+              text={currentMessage.text}
+              color={
+                currentMessage.color === "red"
+                  ? "#ffcaca"
+                  : currentMessage.color === "green"
+                    ? "var(--luxo-aqua)"
+                    : "var(--fg-1)"
+              }
+            />
           ) : (
             <div style={{ color: "var(--fg-4)", fontSize: 24 }}>
               Focus mode
             </div>
-          )}
-        </div>
-      ) : (
-        <div style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
-          {active ? (
-            <>
+          )
+        ) : active ? (
+          <div>
+            <div
+              style={{
+                fontSize: "min(24vw, 43vh)",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 500,
+                color: timerColor,
+                letterSpacing: "-0.04em",
+                lineHeight: 0.9,
+                fontVariantNumeric: "tabular-nums",
+                textShadow:
+                  wrapLevel >= 3
+                    ? "0 0 80px rgba(255,107,107,0.3)"
+                    : wrapLevel === 2
+                      ? "0 0 60px rgba(251,191,36,0.25)"
+                      : "none",
+                opacity: active.status === "paused" ? 0.4 : 1,
+                animation:
+                  wrapLevel >= 3 && remaining <= 0
+                    ? "rh-pulse 1s infinite"
+                    : "none",
+              }}
+            >
+              {tick.displayTime}
+            </div>
+            {active.title && (
               <div
                 style={{
-                  fontSize: "24vw",
-                  fontFamily: "var(--font-mono)",
+                  marginTop: "2vh",
+                  fontSize: "min(2.6vw, 5vh)",
                   fontWeight: 500,
-                  color: timerColor,
-                  letterSpacing: "-0.04em",
-                  lineHeight: 0.9,
-                  fontVariantNumeric: "tabular-nums",
-                  textShadow:
-                    wrapLevel >= 3
-                      ? "0 0 80px rgba(255,107,107,0.3)"
-                      : wrapLevel === 2
-                        ? "0 0 60px rgba(251,191,36,0.25)"
-                        : "none",
-                  opacity: active.status === "paused" ? 0.4 : 1,
-                  animation:
-                    wrapLevel >= 3 && remaining <= 0
-                      ? "rh-pulse 1s infinite"
-                      : "none",
+                  letterSpacing: "-0.01em",
+                  color: "var(--fg-1)",
                 }}
               >
-                {tick.displayTime}
+                {active.title}
               </div>
-              {active.title && (
-                <div
-                  style={{
-                    marginTop: 20,
-                    fontSize: "2.6vw",
-                    fontWeight: 500,
-                    letterSpacing: "-0.01em",
-                    color: "var(--fg-1)",
-                  }}
-                >
-                  {active.title}
-                </div>
-              )}
-              {active.presenter && (
-                <div
-                  style={{
-                    marginTop: 10,
-                    fontSize: "1.4vw",
-                    color: "rgba(240,250,250,0.5)",
-                  }}
-                >
-                  <Serif style={{ color: "var(--luxo-gold)" }}>
-                    {active.presenter}
-                  </Serif>
-                </div>
-              )}
-            </>
-          ) : (
-            <div style={{ color: "var(--fg-4)", fontSize: 48 }}>
-              Aguardando…
-            </div>
-          )}
-        </div>
-      )}
+            )}
+            {active.presenter && (
+              <div
+                style={{
+                  marginTop: "1vh",
+                  fontSize: "min(1.4vw, 3vh)",
+                  color: "rgba(240,250,250,0.5)",
+                }}
+              >
+                <Serif style={{ color: "var(--luxo-gold)" }}>
+                  {active.presenter}
+                </Serif>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={{ color: "var(--fg-4)", fontSize: 48 }}>Aguardando…</div>
+        )}
 
-      {/* Progress bar */}
-      {active && isCountdown && !focusMode && (
-        <div
-          style={{
-            position: "absolute",
-            left: 60,
-            right: 60,
-            bottom: 180,
-          }}
-        >
+        {/* Progress bar */}
+        {active && isCountdown && !focusMode && (
           <div
             style={{
+              width: "100%",
               height: 4,
               borderRadius: 2,
               background: "rgba(176,240,240,0.08)",
@@ -340,21 +330,10 @@ export default function ViewerClient({
               }}
             />
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Message overlay pill */}
-      {currentMessage && !focusMode && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 60,
-            display: "flex",
-            justifyContent: "center",
-          }}
-        >
+        {/* Message sent to the stage */}
+        {currentMessage && !focusMode && (
           <div
             style={{
               padding: "18px 40px",
@@ -387,13 +366,15 @@ export default function ViewerClient({
                     : "var(--fg-1)",
               letterSpacing: "-0.01em",
               maxWidth: "80%",
-              textAlign: "center",
+              overflowWrap: "anywhere",
             }}
           >
             {currentMessage.text}
           </div>
-        </div>
-      )}
+        )}
+
+        <BrasiliaClock fontSize="max(20px, min(3vw, 5.5vh))" />
+      </div>
     </div>
   );
 }

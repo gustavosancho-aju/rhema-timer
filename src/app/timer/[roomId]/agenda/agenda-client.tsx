@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { BrasiliaClock } from "@/features/timer/components/brasilia-clock";
 import { useRealtimeTimer } from "@/features/timer/hooks/use-realtime-timer";
 import { useTimerTick } from "@/features/timer/hooks/use-timer";
 import { useTimerStore } from "@/features/timer/store/timer-store";
@@ -114,6 +115,7 @@ export default function AgendaClient({
             >
               {formatTime(totals.total)}
             </div>
+            <BrasiliaClock style={{ marginTop: 6 }} />
           </div>
         </header>
 

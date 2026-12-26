@@ -1,5 +1,6 @@
 "use client";
 
+import { BrasiliaClock } from "@/features/timer/components/brasilia-clock";
 import type { TimerState } from "@/features/timer/store/timer-store";
 
 interface Tick {
@@ -27,6 +28,7 @@ export default function ActiveTimerBanner({
         }}
       >
         Nenhum timer ativo. Clique em ▶ em um timer abaixo para iniciar.
+        <BrasiliaClock style={{ marginTop: 12 }} />
       </div>
     );
   }
@@ -87,6 +89,7 @@ export default function ActiveTimerBanner({
           {timer.status}
         </div>
       </div>
+      <BrasiliaClock style={{ marginTop: 12, textAlign: "center" }} />
     </div>
   );
 }
