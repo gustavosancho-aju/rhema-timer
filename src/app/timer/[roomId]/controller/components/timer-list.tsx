@@ -2,6 +2,7 @@
 
 import { useTimerStore, type TimerState } from "@/features/timer/store/timer-store";
 import { formatTime } from "@/features/timer/lib/format-time";
+import { isCued } from "@/features/timer/lib/timer-status";
 import { COLOR_MAP, type TimerColor } from "@/features/timer/lib/colors";
 
 export default function TimerList({
@@ -124,6 +125,22 @@ export default function TimerList({
 
             {/* Controls */}
             <div className="flex items-center gap-1">
+              {!isActive && (
+                <button
+                  onClick={() =>
+                    sendCommand({ type: "timer:cue", timerId: t.id })
+                  }
+                  className="mr-1 px-2 py-1 text-xs rounded-lg transition"
+                  style={{
+                    background: "var(--bg-2)",
+                    color: "var(--fg-2)",
+                    border: "1px solid var(--border-subtle)",
+                  }}
+                  title="Mostrar nas telas sem iniciar a contagem"
+                >
+                  Exibir
+                </button>
+              )}
               {running ? (
                 <button
                   onClick={() =>
@@ -145,7 +162,7 @@ export default function TimerList({
                   }
                   className="px-2 py-1 rounded-lg transition"
                   style={{ color: "var(--luxo-aqua)" }}
-                  title={paused ? "Retomar" : "Iniciar"}
+                  title={paused && !isCued(t) ? "Retomar" : "Iniciar"}
                 >
                   ▶
                 </button>

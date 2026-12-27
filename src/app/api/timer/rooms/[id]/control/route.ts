@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  cueTimer,
   getTimer,
   listTimers,
   pauseTimer,
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const type = String(msg.type ?? "");
 
     switch (type) {
+      case "timer:cue":
       case "timer:start":
       case "timer:pause":
       case "timer:resume":
@@ -46,7 +48,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       case "timer:reset": {
         const timerId = String(msg.timerId ?? "");
         if (!timerId) break;
-        if (type === "timer:start") await startTimer(timerId);
+        if (type === "timer:cue") await cueTimer(timerId);
+        else if (type === "timer:start") await startTimer(timerId);
         else if (type === "timer:pause") await pauseTimer(timerId);
         else if (type === "timer:resume") await resumeTimer(timerId);
         else if (type === "timer:stop") await stopTimer(timerId);

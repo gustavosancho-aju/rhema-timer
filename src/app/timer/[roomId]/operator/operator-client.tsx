@@ -6,6 +6,7 @@ import { useRealtimeTimer } from "@/features/timer/hooks/use-realtime-timer";
 import { useTimerTick } from "@/features/timer/hooks/use-timer";
 import { useTimerStore } from "@/features/timer/store/timer-store";
 import { formatTime } from "@/features/timer/lib/format-time";
+import { isCued } from "@/features/timer/lib/timer-status";
 import { COLOR_MAP, type TimerColor } from "@/features/timer/lib/colors";
 import { RoleTopBar } from "@/features/rhema/components/command-center/role-top-bar";
 import { Badge, Eyebrow, Ico } from "@/shared/components/ui/primitives";
@@ -27,6 +28,7 @@ export default function OperatorClient({
 
   const running = active?.status === "running";
   const paused = active?.status === "paused";
+  const cued = active != null && isCued(active);
 
   const position = useMemo(() => {
     if (!active) return { idx: 0, total: timers.length };
@@ -79,7 +81,9 @@ export default function OperatorClient({
         >
           <div className="flex items-center gap-2.5" style={{ marginBottom: 8 }}>
             {active ? (
-              <Badge variant="live">ATIVO</Badge>
+              <Badge variant={cued ? "ghost" : "live"}>
+                {cued ? "exibindo · sem contar" : "ATIVO"}
+              </Badge>
             ) : (
               <Badge variant="ghost">sem timer ativo</Badge>
             )}
@@ -140,7 +144,7 @@ export default function OperatorClient({
               />
             ) : (
               <BigBtn
-                label={paused ? "Retomar" : "Iniciar"}
+                label={paused && !cued ? "Retomar" : "Iniciar"}
                 solid
                 onClick={() =>
                   active &&
@@ -275,6 +279,26 @@ export default function OperatorClient({
                           )}
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          sendCommand({ type: "timer:cue", timerId: t.id })
+                        }
+                        title="Mostrar nas telas sem iniciar a contagem"
+                        style={{
+                          height: 40,
+                          padding: "0 16px",
+                          borderRadius: 9999,
+                          background: "transparent",
+                          border: "1px solid var(--border-default)",
+                          color: "var(--fg-2)",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Exibir
+                      </button>
                       <button
                         type="button"
                         onClick={() =>

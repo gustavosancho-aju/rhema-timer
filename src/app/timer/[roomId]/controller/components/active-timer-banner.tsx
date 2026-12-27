@@ -1,6 +1,7 @@
 "use client";
 
 import { BrasiliaClock } from "@/features/timer/components/brasilia-clock";
+import { isCued } from "@/features/timer/lib/timer-status";
 import type { TimerState } from "@/features/timer/store/timer-store";
 
 interface Tick {
@@ -27,7 +28,8 @@ export default function ActiveTimerBanner({
           color: "var(--fg-3)",
         }}
       >
-        Nenhum timer ativo. Clique em ▶ em um timer abaixo para iniciar.
+        Nenhum timer ativo. Em um timer abaixo, clique em Exibir para
+        mostrá-lo sem contar ou em ▶ para iniciar.
         <BrasiliaClock style={{ marginTop: 12 }} />
       </div>
     );
@@ -38,13 +40,16 @@ export default function ActiveTimerBanner({
   const isCritical = isCountdown && tick.remaining <= 10;
   const overtime   = isCountdown && tick.remaining < 0;
 
+  const cued       = isCued(timer);
+  const dimmed     = timer.status === "paused" && !cued;
+
   const timeColor = overtime
     ? "#ef4444"
     : isCritical
     ? "#f87171"
     : isWrapup
     ? "#fbbf24"
-    : timer.status === "paused"
+    : dimmed
     ? "var(--fg-3)"
     : "var(--luxo-aqua)";
 
@@ -76,7 +81,7 @@ export default function ActiveTimerBanner({
           className="font-mono text-5xl sm:text-6xl tabular-nums"
           style={{
             color: timeColor,
-            opacity: timer.status === "paused" ? 0.5 : 1,
+            opacity: dimmed ? 0.5 : 1,
           }}
         >
           {tick.displayTime}
@@ -86,7 +91,7 @@ export default function ActiveTimerBanner({
           className="text-xs uppercase tracking-wider"
           style={{ color: "var(--fg-3)" }}
         >
-          {timer.status}
+          {cued ? "exibindo · sem contar" : timer.status}
         </div>
       </div>
       <BrasiliaClock style={{ marginTop: 12, textAlign: "center" }} />

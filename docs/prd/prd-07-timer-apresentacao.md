@@ -40,6 +40,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 ### 4.2 Timer Engine
 - **FR-05** — Três modos: countdown, countup, time-of-day
 - **FR-06** — Transport: play, pause, resume, stop, reset
+- **FR-06a** — Exibir (cue): mostra o timer em todas as telas com o tempo cheio, sem contar; o play inicia a contagem. Gravado como `paused` com `elapsedMs = 0`, sem status novo no banco. Botão "Exibir" no Controller e no Operator
 - **FR-07** — Apenas um timer ativo por sala (enforced)
 - **FR-08** — Timer continua tickando localmente se WebSocket cair (Web Worker)
 - **FR-09** — Reconexão automática ao WebSocket (retry 1.5s) com sincronização de estado
@@ -162,7 +163,7 @@ Controller Viewer Operator Moderator  Agenda   UI de
 **Cliente → Servidor:**
 - `ping`
 - `join { roomId, clientType }`
-- `timer:start|pause|resume|stop|reset { timerId }`
+- `timer:cue|start|pause|resume|stop|reset { timerId }`
 - `timer:nudge { timerId, deltaSec }`
 - `message:send { text, color }`
 - `message:clear`

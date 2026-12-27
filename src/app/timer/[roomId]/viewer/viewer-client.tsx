@@ -7,6 +7,7 @@ import { useRealtimeTimer } from "@/features/timer/hooks/use-realtime-timer";
 import { useTimerTick } from "@/features/timer/hooks/use-timer";
 import { useTimerStore } from "@/features/timer/store/timer-store";
 import { playChime } from "@/features/timer/lib/chime";
+import { isCued } from "@/features/timer/lib/timer-status";
 import { Serif } from "@/shared/components/ui/primitives";
 
 export default function ViewerClient({
@@ -269,7 +270,8 @@ export default function ViewerClient({
                     : wrapLevel === 2
                       ? "0 0 60px rgba(251,191,36,0.25)"
                       : "none",
-                opacity: active.status === "paused" ? 0.4 : 1,
+                opacity:
+                  active.status === "paused" && !isCued(active) ? 0.4 : 1,
                 animation:
                   wrapLevel >= 3 && remaining <= 0
                     ? "rh-pulse 1s infinite"

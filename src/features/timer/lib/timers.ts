@@ -100,6 +100,17 @@ export async function startTimer(id: string): Promise<Timer | undefined> {
   });
 }
 
+/**
+ * Exibe o timer nas telas sem iniciar a contagem (ver isCued). Um timer que já
+ * está no ar não é alterado, para não perder o tempo decorrido.
+ */
+export async function cueTimer(id: string): Promise<Timer | undefined> {
+  const t = await getTimer(id);
+  if (!t || t.status === "running" || t.status === "paused") return t;
+  await stopOthers(t.roomId, id);
+  return updateTimer(id, { status: "paused", startedAt: null, elapsedMs: 0 });
+}
+
 export async function pauseTimer(id: string): Promise<Timer | undefined> {
   const t = await getTimer(id);
   if (!t || t.status !== "running" || !t.startedAt) return t;
