@@ -4,8 +4,10 @@ function pad(n: number, size = 2): string {
 }
 
 export function formatTime(totalSeconds: number): string {
-  const sign = totalSeconds < 0 ? "-" : "";
-  const abs = Math.abs(totalSeconds);
+  // Arredonda para baixo também no negativo: 00:00 vai direto para -00:01.
+  const whole = Math.floor(totalSeconds);
+  const sign = whole < 0 ? "-" : "";
+  const abs = Math.abs(whole);
   const h = Math.floor(abs / 3600);
   const m = Math.floor((abs % 3600) / 60);
   const s = Math.floor(abs % 60);

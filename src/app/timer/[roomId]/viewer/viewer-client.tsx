@@ -257,7 +257,9 @@ export default function ViewerClient({
           <div>
             <div
               style={{
-                fontSize: "min(24vw, 43vh)",
+                // "-10:00" e "01:00:00" são mais largos: reduz para caber na tela.
+                fontSize: `min(${Math.min(24, 150 / tick.displayTime.length)}vw, 43vh)`,
+                whiteSpace: "nowrap",
                 fontFamily: "var(--font-mono)",
                 fontWeight: 500,
                 color: timerColor,
@@ -273,7 +275,8 @@ export default function ViewerClient({
                 opacity:
                   active.status === "paused" && !isCued(active) ? 0.4 : 1,
                 animation:
-                  wrapLevel >= 3 && remaining <= 0
+                  // Pulsa só ao zerar; depois fica fixo, para dar para ler.
+                  isCountdown && remaining <= 0 && remaining > -10
                     ? "rh-pulse 1s infinite"
                     : "none",
               }}

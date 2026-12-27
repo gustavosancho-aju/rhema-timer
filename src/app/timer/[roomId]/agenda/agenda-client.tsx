@@ -146,7 +146,7 @@ export default function AgendaClient({
 
               const remainingLabel =
                 isActive && t.type === "countdown"
-                  ? formatTime(Math.max(0, Math.ceil(tick.remaining)))
+                  ? tick.displayTime
                   : t.type === "countdown"
                     ? formatTime(t.duration)
                     : t.type === "countup"

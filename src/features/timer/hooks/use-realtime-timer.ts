@@ -147,6 +147,7 @@ export function useRealtimeTimer(roomId: string, clientType: ClientType) {
       if (
         !active ||
         active.type !== "countdown" ||
+        !active.autoAdvance ||
         active.status !== "running" ||
         active.startedAt == null
       ) {

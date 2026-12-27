@@ -91,6 +91,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 
 ### 4.8 Comportamentos avançados
 - **FR-44** — Auto-advance: timer com flag liga o próximo quando termina
+- **FR-44a** — Sem auto-advance (ou sem próximo na fila), o countdown que zera segue no ar contando negativo (`-00:01`, `-00:02`…) até outro timer ser exibido/iniciado ou alguém clicar em Parar; aí fica como `finished`
 - **FR-45** — Auto-advance schedulado server-side via `setTimeout`
 - **FR-46** — Broadcast de `timer:finished` quando countdown zera
 

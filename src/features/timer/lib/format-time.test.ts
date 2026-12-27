@@ -18,6 +18,12 @@ describe("formatTime", () => {
     expect(formatTime(-90)).toBe("-01:30");
   });
 
+  it("goes from 00:00 straight to -00:01 when counting past zero", () => {
+    expect(formatTime(0.4)).toBe("00:00");
+    expect(formatTime(-0.4)).toBe("-00:01");
+    expect(formatTime(-1.4)).toBe("-00:02");
+  });
+
   it("handles zero", () => {
     expect(formatTime(0)).toBe("00:00");
   });

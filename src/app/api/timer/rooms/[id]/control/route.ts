@@ -17,20 +17,22 @@ export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-// Finaliza o timer que chegou a zero e, se autoAdvance, inicia o próximo idle.
+// Countdown que chegou a zero: com autoAdvance, dá lugar ao próximo idle. Sem
+// autoAdvance (ou sem próximo), segue no ar contando negativo até lançarem outro.
 async function advanceOnFinish(roomId: string, finishedId: string) {
   const finished = await getTimer(finishedId);
   if (!finished || finished.status !== "running") return;
+  if (!finished.autoAdvance) return;
+  const all = await listTimers(roomId);
+  const idx = all.findIndex((t) => t.id === finishedId);
+  const next = all.slice(idx + 1).find((t) => t.status === "idle");
+  if (!next) return;
   await updateTimer(finishedId, {
     status: "finished",
     startedAt: null,
     elapsedMs: finished.duration * 1000,
   });
-  if (!finished.autoAdvance) return;
-  const all = await listTimers(roomId);
-  const idx = all.findIndex((t) => t.id === finishedId);
-  const next = all.slice(idx + 1).find((t) => t.status === "idle");
-  if (next) await startTimer(next.id);
+  await startTimer(next.id);
 }
 
 export async function POST(req: NextRequest, ctx: Ctx) {

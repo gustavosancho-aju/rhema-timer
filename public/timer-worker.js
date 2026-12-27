@@ -17,8 +17,10 @@ function pad(n, size = 2) {
 }
 
 function formatTime(totalSeconds) {
-  const sign = totalSeconds < 0 ? "-" : "";
-  const abs = Math.abs(totalSeconds);
+  // Same rounding as lib/format-time.ts: 00:00 is followed by -00:01.
+  const whole = Math.floor(totalSeconds);
+  const sign = whole < 0 ? "-" : "";
+  const abs = Math.abs(whole);
   const h = Math.floor(abs / 3600);
   const m = Math.floor((abs % 3600) / 60);
   const s = Math.floor(abs % 60);

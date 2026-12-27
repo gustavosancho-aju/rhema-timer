@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { getDb } from "@/shared/lib/db";
 import { timers, type NewTimer, type Timer } from "./schema";
+import { isTimeUp } from "./timer-status";
 
 export type TimerType = "countdown" | "countup" | "time_of_day";
 export type TimerStatus = "idle" | "running" | "paused" | "finished";
@@ -80,12 +81,23 @@ export async function deleteTimer(id: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+// Tira um timer do ar. O que já esgotou o tempo fica como concluído.
+function offAir(t: Timer) {
+  return isTimeUp(t)
+    ? {
+        status: "finished" as const,
+        startedAt: null,
+        elapsedMs: t.duration * 1000,
+      }
+    : { status: "idle" as const, startedAt: null, elapsedMs: 0 };
+}
+
 async function stopOthers(roomId: string, keepId: string): Promise<void> {
   const others = (await listTimers(roomId)).filter(
     (t) => t.id !== keepId && (t.status === "running" || t.status === "paused"),
   );
   for (const t of others) {
-    await updateTimer(t.id, { status: "idle", startedAt: null, elapsedMs: 0 });
+    await updateTimer(t.id, offAir(t));
   }
 }
 
@@ -125,9 +137,11 @@ export async function resumeTimer(id: string): Promise<Timer | undefined> {
 }
 
 export async function stopTimer(id: string): Promise<Timer | undefined> {
-  return updateTimer(id, { status: "idle", startedAt: null, elapsedMs: 0 });
+  const t = await getTimer(id);
+  if (!t) return undefined;
+  return updateTimer(id, offAir(t));
 }
 
 export async function resetTimer(id: string): Promise<Timer | undefined> {
-  return stopTimer(id);
+  return updateTimer(id, { status: "idle", startedAt: null, elapsedMs: 0 });
 }
