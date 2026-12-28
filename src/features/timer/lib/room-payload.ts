@@ -30,6 +30,7 @@ export async function buildRoomStatePayload(roomId: string) {
     activeTimerId: active?.id ?? null,
     blackout: ephemeral.blackout,
     focusMode: ephemeral.focusMode,
+    alert: ephemeral.alert,
     currentMessage: ephemeral.currentMessage,
     flashAt: ephemeral.flashAt,
   };

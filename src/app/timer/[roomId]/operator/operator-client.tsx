@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AlertButton } from "@/features/timer/components/alert-button";
 import { BrasiliaClock } from "@/features/timer/components/brasilia-clock";
 import { useRealtimeTimer } from "@/features/timer/hooks/use-realtime-timer";
 import { useTimerTick } from "@/features/timer/hooks/use-timer";
@@ -194,6 +195,9 @@ export default function OperatorClient({
               }
               disabled={!active || active.type !== "countdown"}
             />
+          </div>
+          <div style={{ marginTop: 10 }}>
+            <AlertButton sendCommand={sendCommand} height={56} />
           </div>
         </div>
 

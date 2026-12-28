@@ -27,6 +27,8 @@ interface TimerStore {
   wsConnected: boolean;
   blackout: boolean;
   focusMode: boolean;
+  /** Viewer piscando até a equipe parar. */
+  alert: boolean;
   currentMessage: { id: string; text: string; color: string } | null;
 
   setRoomState: (timers: TimerState[], activeTimerId: string | null) => void;
@@ -35,6 +37,7 @@ interface TimerStore {
   setWsConnected: (connected: boolean) => void;
   setBlackout: (v: boolean) => void;
   setFocusMode: (v: boolean) => void;
+  setAlert: (v: boolean) => void;
   setMessage: (
     msg: { id: string; text: string; color: string } | null,
   ) => void;
@@ -47,6 +50,7 @@ const initial = {
   wsConnected: false,
   blackout: false,
   focusMode: false,
+  alert: false,
   currentMessage: null,
 };
 
@@ -81,6 +85,7 @@ export const useTimerStore = create<TimerStore>((set) => ({
   setWsConnected: (connected) => set({ wsConnected: connected }),
   setBlackout: (v) => set({ blackout: v }),
   setFocusMode: (v) => set({ focusMode: v }),
+  setAlert: (v) => set({ alert: v }),
   setMessage: (msg) => set({ currentMessage: msg }),
   reset: () => set(initial),
 }));

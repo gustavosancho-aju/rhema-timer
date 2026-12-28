@@ -11,7 +11,7 @@ import {
   updateTimer,
 } from "@/features/timer/lib/timers";
 import { createMessage, type MessageColor } from "@/features/timer/lib/messages";
-import { setRoomState, triggerFlash } from "@/features/timer/lib/room-state";
+import { setAlert, setRoomState, triggerFlash } from "@/features/timer/lib/room-state";
 
 export const runtime = "nodejs";
 
@@ -110,6 +110,11 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       case "display:focus": {
         const active = Boolean(msg.active);
         await setRoomState(roomId, { focusMode: active });
+        break;
+      }
+
+      case "display:alert": {
+        await setAlert(roomId, Boolean(msg.active));
         break;
       }
 

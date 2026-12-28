@@ -25,6 +25,7 @@ interface RoomStatePayload {
   activeTimerId: string | null;
   blackout: boolean;
   focusMode: boolean;
+  alert: boolean;
   currentMessage: { id: string; text: string; color: string } | null;
   flashAt: number;
 }
@@ -39,6 +40,7 @@ export function useRealtimeTimer(roomId: string, clientType: ClientType) {
   const setWsConnected = useTimerStore((s) => s.setWsConnected);
   const setBlackout = useTimerStore((s) => s.setBlackout);
   const setFocusMode = useTimerStore((s) => s.setFocusMode);
+  const setAlert = useTimerStore((s) => s.setAlert);
   const setMessage = useTimerStore((s) => s.setMessage);
   const [flashPulse, setFlashPulse] = useState(0);
   const refreshRef = useRef<() => void>(() => {});
@@ -48,9 +50,10 @@ export function useRealtimeTimer(roomId: string, clientType: ClientType) {
       setRoomState(p.timers, p.activeTimerId);
       setBlackout(p.blackout);
       setFocusMode(p.focusMode);
+      setAlert(p.alert);
       setMessage(p.currentMessage);
     },
-    [setRoomState, setBlackout, setFocusMode, setMessage],
+    [setRoomState, setBlackout, setFocusMode, setAlert, setMessage],
   );
 
   // Envia um comando ao servidor e reconsulta o estado em seguida, para quem

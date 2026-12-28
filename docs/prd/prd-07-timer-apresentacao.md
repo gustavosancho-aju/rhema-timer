@@ -53,6 +53,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 - **FR-14** — Banner do timer ativo com cor dinâmica (verde/âmbar/vermelho)
 - **FR-15** — Painel de mensagens (branco/verde/vermelho) + Ctrl+Enter
 - **FR-16** — Botões de display controls (Blackout, Flash, Focus Mode)
+- **FR-16a** — Botão "Piscar para alertar" (Controller, Operator e Moderator): liga e desliga o alerta da sala. O conteúdo principal do Viewer pisca até alguém clicar em "Parar de piscar". Gravado como uma data reservada em `room_state.updated_at`, sem coluna nova
 - **FR-17** — Botão Flash no painel de mensagens (atalho)
 - **FR-18** — Contador de conexões ativas + indicador WS
 - **FR-19** — Importação de agenda via CSV (com preview e validação)
@@ -62,6 +63,7 @@ Eventos ao vivo (cultos, conferências, apresentações) precisam de controle pr
 - **FR-21** — Título e apresentador abaixo do timer
 - **FR-22** — Barra de progresso colorida (verde → amarelo → vermelho)
 - **FR-23** — Wrap-up colors escalonados (normal / 5min / 1min / crítico)
+- **FR-23a** — Ao zerar, o número fica em vermelho neon fixo, sem piscar
 - **FR-24** — Chimes sonoros (WebAudio) a 60s, 10s e 0s
 - **FR-25** — Mensagem em overlay colorido (branco/verde/vermelho)
 - **FR-26** — Double-click ativa fullscreen real
@@ -168,7 +170,7 @@ Controller Viewer Operator Moderator  Agenda   UI de
 - `timer:nudge { timerId, deltaSec }`
 - `message:send { text, color }`
 - `message:clear`
-- `display:blackout { active }` / `display:focus { active }` / `display:flash`
+- `display:blackout { active }` / `display:focus { active }` / `display:alert { active }` / `display:flash`
 - `room:sync-all` / `room:refresh`
 
 **Servidor → Cliente:**

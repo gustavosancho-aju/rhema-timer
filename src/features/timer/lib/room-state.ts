@@ -1,10 +1,12 @@
-import { eq } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { getDb } from "@/shared/lib/db";
 import { roomState, type RoomState } from "./schema";
 
 export interface EphemeralState {
   blackout: boolean;
   focusMode: boolean;
+  /** Viewer piscando até a equipe parar. */
+  alert: boolean;
   currentMessage: { id: string; text: string; color: string } | null;
   /** Momento do último flash (epoch ms); 0 se nunca houve. */
   flashAt: number;
@@ -13,19 +15,24 @@ export interface EphemeralState {
 // `room_state.updated_at` guarda só o momento do último flash, para não exigir
 // uma coluna nova. Por isso as demais mudanças não podem alterá-la.
 const NO_FLASH = new Date(0);
+// Data reservada na mesma coluna: alerta ligado (um flash que não termina).
+const ALERT_ON = new Date("9999-01-01T00:00:00Z");
 
 const DEFAULT: EphemeralState = {
   blackout: false,
   focusMode: false,
+  alert: false,
   currentMessage: null,
   flashAt: 0,
 };
 
-function toEphemeral(row: RoomState | undefined): EphemeralState {
+export function toEphemeral(row: RoomState | undefined): EphemeralState {
   if (!row) return DEFAULT;
+  const alert = row.updatedAt.getTime() === ALERT_ON.getTime();
   return {
     blackout: row.blackout,
     focusMode: row.focusMode,
+    alert,
     currentMessage:
       row.messageId && row.messageText
         ? {
@@ -34,7 +41,7 @@ function toEphemeral(row: RoomState | undefined): EphemeralState {
             color: row.messageColor ?? "white",
           }
         : null,
-    flashAt: row.updatedAt.getTime(),
+    flashAt: alert ? 0 : row.updatedAt.getTime(),
   };
 }
 
@@ -67,11 +74,27 @@ export async function setRoomState(
   return toEphemeral(row);
 }
 
-/** Registra um flash; as telas o percebem na próxima consulta. */
+/** Liga ou desliga o alerta (Viewer piscando até a equipe parar). */
+export async function setAlert(roomId: string, active: boolean): Promise<void> {
+  const updatedAt = active ? ALERT_ON : NO_FLASH;
+  await getDb()
+    .insert(roomState)
+    .values({ roomId, updatedAt })
+    .onConflictDoUpdate({ target: roomState.roomId, set: { updatedAt } });
+}
+
+/**
+ * Registra um flash; as telas o percebem na próxima consulta. Não faz nada com
+ * o alerta ligado, para não desligá-lo.
+ */
 export async function triggerFlash(roomId: string): Promise<void> {
   const updatedAt = new Date();
   await getDb()
     .insert(roomState)
     .values({ roomId, updatedAt })
-    .onConflictDoUpdate({ target: roomState.roomId, set: { updatedAt } });
+    .onConflictDoUpdate({
+      target: roomState.roomId,
+      set: { updatedAt },
+      setWhere: ne(roomState.updatedAt, ALERT_ON),
+    });
 }

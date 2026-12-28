@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertButton } from "@/features/timer/components/alert-button";
 import { useTimerStore } from "@/features/timer/store/timer-store";
 
 export default function DisplayControls({
@@ -64,6 +65,7 @@ export default function DisplayControls({
           {focusMode ? "● FOCUS" : "Focus Mode"}
         </button>
       </div>
+      <AlertButton sendCommand={sendCommand} />
     </div>
   );
 }

@@ -6,7 +6,15 @@ import { largestFittingSize } from "@/features/timer/lib/fit-font-size";
 const MIN_FONT_SIZE = 16;
 
 /** Text at the largest size that fits its container without splitting words. */
-export function FitText({ text, color }: { text: string; color: string }) {
+export function FitText({
+  text,
+  color,
+  animation,
+}: {
+  text: string;
+  color: string;
+  animation?: string;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
 
@@ -54,6 +62,7 @@ export function FitText({ text, color }: { text: string; color: string }) {
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
+        animation,
       }}
     >
       <div

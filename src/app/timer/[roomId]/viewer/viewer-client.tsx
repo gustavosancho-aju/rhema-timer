@@ -22,6 +22,7 @@ export default function ViewerClient({
   const activeTimerId = useTimerStore((s) => s.activeTimerId);
   const blackout = useTimerStore((s) => s.blackout);
   const focusMode = useTimerStore((s) => s.focusMode);
+  const alert = useTimerStore((s) => s.alert);
   const currentMessage = useTimerStore((s) => s.currentMessage);
   const wsConnected = useTimerStore((s) => s.wsConnected);
   const active = timers.find((t) => t.id === activeTimerId) ?? null;
@@ -94,8 +95,13 @@ export default function ViewerClient({
             ? 1
             : 0;
 
-  const timerColor =
-    wrapLevel >= 3
+  // Tempo esgotado: vermelho neon fixo. Só pisca se a equipe ligar o alerta.
+  const timeUp = isCountdown && remaining <= 0;
+  const alertAnimation = alert ? "rh-alert 1s ease-in-out infinite" : undefined;
+
+  const timerColor = timeUp
+    ? "#ff1f3d"
+    : wrapLevel >= 3
       ? "#ff6b6b"
       : wrapLevel === 2
         ? "#fbbf24"
@@ -156,6 +162,10 @@ export default function ViewerClient({
         @keyframes flashAnim {
           0%, 100% { background-color: #000; }
           30%, 70% { background-color: #fbbf24; }
+        }
+        @keyframes rh-alert {
+          0%, 45%, 100% { opacity: 1; }
+          55%, 90% { opacity: 0.08; }
         }
         .animate-flash { animation: flashAnim 0.45s ease-in-out; }
       `}</style>
@@ -247,9 +257,16 @@ export default function ViewerClient({
                     ? "var(--luxo-aqua)"
                     : "var(--fg-1)"
               }
+              animation={alertAnimation}
             />
           ) : (
-            <div style={{ color: "var(--fg-4)", fontSize: 24 }}>
+            <div
+              style={{
+                color: "var(--fg-4)",
+                fontSize: 24,
+                animation: alertAnimation,
+              }}
+            >
               Focus mode
             </div>
           )
@@ -266,19 +283,16 @@ export default function ViewerClient({
                 letterSpacing: "-0.04em",
                 lineHeight: 0.9,
                 fontVariantNumeric: "tabular-nums",
-                textShadow:
-                  wrapLevel >= 3
+                textShadow: timeUp
+                  ? "0 0 0.03em rgba(255,120,135,0.9), 0 0 0.12em rgba(255,31,61,0.85), 0 0 0.35em rgba(255,31,61,0.55)"
+                  : wrapLevel >= 3
                     ? "0 0 80px rgba(255,107,107,0.3)"
                     : wrapLevel === 2
                       ? "0 0 60px rgba(251,191,36,0.25)"
                       : "none",
                 opacity:
                   active.status === "paused" && !isCued(active) ? 0.4 : 1,
-                animation:
-                  // Pulsa só ao zerar; depois fica fixo, para dar para ler.
-                  isCountdown && remaining <= 0 && remaining > -10
-                    ? "rh-pulse 1s infinite"
-                    : "none",
+                animation: alertAnimation,
               }}
             >
               {tick.displayTime}
@@ -311,7 +325,15 @@ export default function ViewerClient({
             )}
           </div>
         ) : (
-          <div style={{ color: "var(--fg-4)", fontSize: 48 }}>Aguardando…</div>
+          <div
+            style={{
+              color: "var(--fg-4)",
+              fontSize: 48,
+              animation: alertAnimation,
+            }}
+          >
+            Aguardando…
+          </div>
         )}
 
         {/* Progress bar */}
