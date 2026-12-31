@@ -120,7 +120,7 @@ export default function HolyricsConfigPage() {
             Configuração Holyrics
           </h1>
           <p className="text-sm text-zinc-500 mt-1">
-            Conecte o RHEMA ao Holyrics para exibir versículos na projeção.
+            Conecte o Alcance CN ao Holyrics para exibir versículos na projeção.
           </p>
         </div>
         <Link

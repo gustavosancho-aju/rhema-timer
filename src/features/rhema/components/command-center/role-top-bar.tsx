@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Pulse, Badge, Serif } from "@/shared/components/ui/primitives";
+import { BrandLogos, BrandName } from "@/shared/components/ui/brand";
+import { Pulse, Badge } from "@/shared/components/ui/primitives";
 
 export function RoleTopBar({
   role,
@@ -31,10 +32,8 @@ export function RoleTopBar({
       }}
     >
       <div className="flex items-center gap-3 flex-wrap">
-        <span style={{ fontSize: 14, fontWeight: 700 }}>
-          Rhema{" "}
-          <Serif style={{ color: "var(--luxo-gold)" }}>AI</Serif>
-        </span>
+        <BrandLogos size={32} />
+        <BrandName size={14} />
         <Badge variant="ghost" style={{ fontFamily: "var(--font-mono)" }}>
           {role}
         </Badge>

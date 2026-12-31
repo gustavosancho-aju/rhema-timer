@@ -3,7 +3,7 @@ import { fraunces, inter, jetbrainsMono } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rhema AI — Transcrição ao vivo",
+  title: "Alcance CN — Transcrição ao vivo",
   description: "Transcreve a palavra da pastora ao vivo e gera legendas para Instagram",
 };
 

@@ -1,4 +1,4 @@
-# Rhema AI — Transcrição ao vivo + Timer de palco
+# Alcance CN — Transcrição ao vivo + Timer de palco
 
 Plataforma web para transmissão de cultos ao vivo. Dois módulos integrados:
 

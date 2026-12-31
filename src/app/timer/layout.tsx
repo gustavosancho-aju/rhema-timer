@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Timer de Apresentação — Rhema AI",
+  title: "Timer de Apresentação — Alcance CN",
   description: "Timer de palco controlado remotamente",
 };
 

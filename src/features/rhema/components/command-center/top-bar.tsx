@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandLogos, BrandName } from "@/shared/components/ui/brand";
 import { Pulse, Dot, Ico, IconBtn } from "@/shared/components/ui/primitives";
 
 // "Histórico" e "Referências" ainda não têm página própria — hoje o
@@ -38,7 +39,7 @@ export function TopBar({
         zIndex: 2,
       }}
     >
-      <div className="flex items-center gap-7">
+      <div className="rh-topbar-left flex items-center gap-7">
         <Logo />
         <div style={{ width: 1, height: 22, background: "var(--border-subtle)" }} />
         <nav className="rh-topbar-nav flex gap-1">
@@ -179,47 +180,17 @@ export function TopBar({
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: 8,
-          background:
-            "radial-gradient(circle at 30% 30%, var(--luxo-glow), rgba(176,240,240,0.1))",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0 0 18px rgba(176,240,240,0.35)",
-          color: "var(--luxo-void)",
-          fontWeight: 800,
-          fontSize: 15,
-          fontFamily: "var(--font-serif)",
-          fontStyle: "italic",
-        }}
-      >
-        R
-      </div>
+    <div className="flex items-center gap-2.5" style={{ flexShrink: 0 }}>
+      <BrandLogos size={40} />
       <div className="flex flex-col gap-0.5" style={{ lineHeight: 1 }}>
-        <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.01em" }}>
-          Rhema{" "}
-          <span
-            style={{
-              color: "var(--luxo-gold)",
-              fontFamily: "var(--font-serif)",
-              fontWeight: 400,
-              fontStyle: "italic",
-            }}
-          >
-            AI
-          </span>
-        </span>
+        <BrandName size={15} />
         <span
           style={{
             fontSize: 10,
             color: "var(--fg-3)",
             letterSpacing: "0.18em",
             textTransform: "uppercase",
+            whiteSpace: "nowrap",
           }}
         >
           Palavra ao vivo
